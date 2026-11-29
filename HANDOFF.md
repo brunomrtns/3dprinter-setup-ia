@@ -2,8 +2,14 @@
 
 > Leia isto DEPOIS de `PROGRESS.md` (fonte da verdade) e ANTES de executar qualquer coisa. Contexto mínimo para um agente frio continuar o projeto sem conversa anterior.
 
-## Estado atual (2026-11-22)
+## Estado atual (2026-11-29)
 
+- **✅ OPERAÇÃO REAL FÁBRICA 3D (2026-11-29 — detalhes em `PROGRESS.md` RUN `fab3d_ops`):**
+  - `factory/worker/.env` restaurado no clone `workspace/` (pendência 3B encerrada); worker contínuo no WSL (`~/fab3d-worker.log`), toggle manual em `~/Scripts/FAB3D-Worker-Toggle.bat`.
+  - **STL no ar:** commit `47bf783` + deploy — worker exporta STL (~100k tri) por job; botão "Baixar STL" na UI quando `resultsJson.files.stl` existe; endpoint `results` reescreve `files` inteiro (backfill exige reenviar tudo).
+  - **Notifier Telegram `@fab3d_bot` na VPS** (`/opt/fab3d-notify/`, cron 1 min, token só na VPS): avisa jobs novos no Telegram do dono.
+  - Anderson Yuri é `admin` no fab3d; 2 peças dele em `review` (`qa_pass=False` — ver PROGRESS).
+  - `WSL-IconWatcher` agora é dirigido a evento WMI via Scheduled Task `WSLIconWatcher` (RunLevel Highest) — não depende mais da Run key.
 - **✅ 5 GATES DA FÁBRICA FECHADOS (2026-11-22 — `docs/operations/gates-pendentes.md`, vereditos `1C · 2B · 3B · 4B · 5B`)**:
   - **1C:** Crash `paintfix_v2` arquivado sem repaint (peça de teste do acervo; fix de outliers herdado pelo C5 do jogo; olho esquerdo lavado fica como limitação conhecida).
   - **2B:** `TripoSG → TripoSF 512` mantido (ADR-007); Hi3DGen e C7-C arquivados como histórico (Hi3DGen documentado como caminho rápido opcional futuro para hard-surface).

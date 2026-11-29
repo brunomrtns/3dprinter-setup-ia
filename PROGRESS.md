@@ -20,6 +20,18 @@
 
 ---
 
+## RUN `fab3d_ops` (2026-11-29) — Operação real multi-usuário + STL + Notifier Telegram
+
+- **[x] `.env` do worker restaurado:** `factory/worker/.env` reposto no clone `workspace/` (cópia do clone OneDrive) — pendência "3B" encerrada na prática; worker rodando contínuo no WSL (`~/fab3d-worker.log`).
+- **[x] Primeiro uso real com usuário externo:** Anderson Yuri (`yuriiyuriiyurii91@gmail.com`) promovido a `admin` direto no Postgres do `fab3d-postgres` (role persiste no upsert SSO). 2 jobs reais processados: "Arvore de bonsai" (`review`) e "Ms 3d arquivo" multi-view 4 fotos.
+- **[~] Jobs em `review` com `qa_pass=False`:** v1 (base `tibia_3`) `bright_patches 0,46%`; v2 regen com base `tibia_4` (job `ca92d21177538e0a5321d12d9`, asset "Ms 3d arquivo v2") `patches 2,55%` — aguarda decisão do dono/Anderson (publicar manual ou pedir ajuste via chat).
+- **[x] Download STL (commit `47bf783`, deploy OK):** worker exporta STL via `trimesh` a partir do GLB 4K (fallback 8K, ~100k tri / ~5 MB); API serve `variant=stl` (`model/stl`); web mostra botão STL no card, studio e aba Downloads. Backfill manual dos 2 jobs via `POST /worker/jobs/:id/results` — **atenção:** o endpoint reescreve `resultsJson.files` inteiro, reenviar GLBs+thumbnail+qa_json junto.
+- **[x] Notifier Telegram `@fab3d_bot` na VPS:** `/opt/fab3d-notify/fab3d_notify.py` via cron 1 min — poll Postgres por `Job` novos e manda msg com peça/dono/tipo/link. Token em `.env` `chmod 600` (fora do git); `chat_id` capturado via `getUpdates`. Cobre só jobs novos (baseline na 1ª execução).
+- **[x] `WSL-IconWatcher` reescrito dirigido a evento:** `WSL-IconWatcher-Event.ps1` (WMI `Win32_ProcessStartTrace/StopTrace`, admin via Scheduled Task `WSLIconWatcher` RunLevel Highest) + re-check segurança 15 s (StartTrace não dispara para `vmmemWSL`); Run key antiga removida.
+- **[x] `FAB3D-Worker-Toggle.bat` em `~/Scripts`:** liga/desliga o worker no WSL para sessões de jogo (job no meio volta à fila após lease ~30 min).
+
+---
+
 ## RUN `mega_v6` — Módulo de Animação AAA (2026-11-23, 100% Gratuito)
 - **[x] TAREFA 1 — `ADR-011` (OFICIAL) + `ADR-012` (Lei 9) + `tools/animation/momask_to_fbx.py`:**
   - `ADR-012` gravado com stack 100% gratuita verificada por curl-gate (zero ferramentas pagas; Cascadeur/MagicaCloth banidos).
