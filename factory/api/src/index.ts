@@ -403,8 +403,8 @@ async function start() {
 
     let targetKey = q.key || '';
     if (!targetKey) {
-      const variant = q.variant === '4k' ? 'glb_4k' : 'glb_8k';
-      const fallbackVariant = variant === 'glb_4k' ? 'glb_8k' : 'glb_4k';
+      const variant = q.variant === 'stl' ? 'stl' : q.variant === '4k' ? 'glb_4k' : 'glb_8k';
+      const fallbackVariant = variant === 'glb_4k' ? 'glb_8k' : variant === 'glb_8k' ? 'glb_4k' : '';
       const fileMaps: Array<Record<string, string>> = [
         ...asset.versions.map((v) => (v.filesJson || {}) as Record<string, string>),
         ...asset.jobs.map((j) => ((j.resultsJson as Record<string, unknown>)?.files || {}) as Record<string, string>),
@@ -412,7 +412,7 @@ async function start() {
       for (const fm of fileMaps) {
         if (fm[variant]) { targetKey = fm[variant]; break; }
       }
-      if (!targetKey) {
+      if (!targetKey && fallbackVariant) {
         for (const fm of fileMaps) {
           if (fm[fallbackVariant]) { targetKey = fm[fallbackVariant]; break; }
         }
@@ -424,9 +424,11 @@ async function start() {
 
     const stream = await getObjectStream(targetKey);
     const fname = targetKey.split('/').pop() || 'asset.glb';
-    const isPng = fname.endsWith('.png');
-    reply.header('Content-Type', isPng ? 'image/png' : 'model/gltf-binary');
-    if (!isPng) {
+    const mime = fname.endsWith('.png') ? 'image/png'
+      : fname.endsWith('.stl') ? 'model/stl'
+      : 'model/gltf-binary';
+    reply.header('Content-Type', mime);
+    if (mime !== 'image/png') {
       reply.header('Content-Disposition', `inline; filename="${fname}"`);
     }
     return reply.send(stream);
@@ -777,7 +779,10 @@ async function start() {
         const buf = await part.toBuffer();
         const fname = (part.filename || part.fieldname).replace(/[^a-zA-Z0-9._-]/g, '_');
         const key = `${job.asset.userId}/${job.assetId}/${job.id}/results/${fname}`;
-        const mime = fname.endsWith('.png') ? 'image/png' : fname.endsWith('.json') ? 'application/json' : 'model/gltf-binary';
+        const mime = fname.endsWith('.png') ? 'image/png'
+          : fname.endsWith('.json') ? 'application/json'
+          : fname.endsWith('.stl') ? 'model/stl'
+          : 'model/gltf-binary';
         await uploadBuffer(key, buf, mime);
         filesMap[part.fieldname] = key;
       }

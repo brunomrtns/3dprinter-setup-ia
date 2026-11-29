@@ -63,7 +63,7 @@ export async function apiFetch<T = any>(path: string, init: RequestInit = {}, _r
   return res.json();
 }
 
-export function downloadUrl(assetId: string, variant: '8k' | '4k' = '4k', key?: string): string {
+export function downloadUrl(assetId: string, variant: '8k' | '4k' | 'stl' = '4k', key?: string): string {
   const q = new URLSearchParams({ variant });
   const token = getToken();
   if (token) q.set('token', token);

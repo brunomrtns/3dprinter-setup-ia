@@ -389,11 +389,33 @@ class FactoryWorker:
         glb_4k = run_dir / "staged_models" / f"job_{jid[:8]}__pbr_4k.glb"
         render_34 = run_dir / "renders" / "final" / "pbr_final_three_quarter_front.png"
 
+        # STL (geometria p/ impressao 3D) a partir do GLB 4K (fallback 8K)
+        stl_path = run_dir / "staged_models" / f"job_{jid[:8]}__pbr.stl"
+        stl_src = glb_4k if glb_4k.exists() else (glb_8k if glb_8k.exists() else None)
+        if stl_src and not stl_path.exists():
+            try:
+                subprocess.run(
+                    [
+                        HUNYUAN_PY, "-c",
+                        "import sys, trimesh; "
+                        "s = trimesh.load(sys.argv[1]); "
+                        "m = s.dump(concatenate=True) if hasattr(s, 'dump') else s; "
+                        "m.export(sys.argv[2])",
+                        str(stl_src), str(stl_path),
+                    ],
+                    check=True, timeout=300,
+                )
+            except Exception as e:
+                print(f"[worker] STL export falhou (segue sem STL): {e}", flush=True)
+                stl_path = None
+
         files = []
         if glb_8k.exists():
             files.append(("glb_8k", (glb_8k.name, glb_8k.read_bytes(), "model/gltf-binary")))
         if glb_4k.exists():
             files.append(("glb_4k", (glb_4k.name, glb_4k.read_bytes(), "model/gltf-binary")))
+        if stl_path and stl_path.exists():
+            files.append(("stl", (stl_path.name, stl_path.read_bytes(), "model/stl")))
         if render_34.exists():
             files.append(("thumbnail", (render_34.name, render_34.read_bytes(), "image/png")))
 

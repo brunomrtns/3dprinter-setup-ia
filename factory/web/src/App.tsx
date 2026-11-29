@@ -428,6 +428,7 @@ const AuthenticatedApp: React.FC = () => {
   const filesMap = (verFiles.glb_4k || verFiles.glb_8k) ? verFiles : jobFiles;
   const has4k = Boolean(filesMap.glb_4k);
   const has8k = Boolean(filesMap.glb_8k);
+  const hasStl = Boolean(filesMap.stl);
   const hasGlb = has4k || has8k;
   const effectiveVar: '4k' | '8k' = viewerVariant === '8k' && has8k ? '8k' : has4k ? '4k' : '8k';
   const viewerUrl = detail && hasGlb ? downloadUrl(detail.id, effectiveVar) : null;
@@ -588,6 +589,7 @@ const AuthenticatedApp: React.FC = () => {
                   const st = STATUS_META[a.status] || STATUS_META.draft;
                   const thumbKey = a.versions?.[0]?.filesJson?.thumbnail || a.jobs?.[0]?.resultsJson?.files?.thumbnail;
                   const hasModel = Boolean(a.versions?.[0]?.filesJson?.glb_8k || a.versions?.[0]?.filesJson?.glb_4k);
+                  const hasStlCard = Boolean(a.versions?.[0]?.filesJson?.stl || a.jobs?.[0]?.resultsJson?.files?.stl);
                   return (
                     <article key={a.id} className="asset-card" onClick={() => openAsset(a.id)}>
                       <div className="asset-thumb">
@@ -623,6 +625,11 @@ const AuthenticatedApp: React.FC = () => {
                               <a className="btn sm" href={downloadUrl(a.id, '8k')} download title="Baixar GLB 8K">
                                 <IconDownload /> 8K
                               </a>
+                              {hasStlCard && (
+                                <a className="btn sm" href={downloadUrl(a.id, 'stl')} download title="Baixar STL (impressão 3D)">
+                                  <IconDownload /> STL
+                                </a>
+                              )}
                             </div>
                           )}
                         </div>
@@ -839,6 +846,7 @@ const AuthenticatedApp: React.FC = () => {
                   )}
                   {has4k && <a className="btn sm" href={downloadUrl(detail.id, '4k')} download><IconDownload /> Baixar 4K</a>}
                   {has8k && <a className="btn sm primary" href={downloadUrl(detail.id, '8k')} download><IconDownload /> Baixar 8K</a>}
+                  {hasStl && <a className="btn sm" href={downloadUrl(detail.id, 'stl')} download title="Geometria para impressão 3D (sem textura)"><IconDownload /> Baixar STL</a>}
                 </div>
               )}
             </div>
@@ -962,6 +970,12 @@ const AuthenticatedApp: React.FC = () => {
                         <a className="qa-row" href={downloadUrl(detail.id, '4k')} download style={{ textDecoration: 'none', color: 'var(--text)' }}>
                           <span>GLB 4K (Web / Leve)</span>
                           <span className="badge ok">Baixar</span>
+                        </a>
+                      )}
+                      {hasStl && (
+                        <a className="qa-row" href={downloadUrl(detail.id, 'stl')} download style={{ textDecoration: 'none', color: 'var(--text)' }}>
+                          <span>STL (Impressão 3D — sem textura)</span>
+                          <span className="badge info">Baixar</span>
                         </a>
                       )}
                       {!hasGlb && (
